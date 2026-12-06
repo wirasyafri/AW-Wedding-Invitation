@@ -1,12 +1,40 @@
 ---
 const { settings } = Astro.props;
 ---
-<section id="rsvp-section" class="py-24 px-4 bg-[#95a371] relative overflow-hidden text-stone-100" style="background: radial-gradient(circle at center, #9fae7c 0%, #95a371 60%, #83905f 100%);" data-groom-short={settings?.groom_name_short || 'Wira'} data-bride-short={settings?.bride_name_short || 'Ayu'}>
+<section id="rsvp-section" class="py-24 px-4 bg-[#95a371] relative overflow-hidden text-stone-100" style="background: radial-gradient(circle at center, #9fae7c 0%, #95a371 60%, #83905f 100%);" data-groom-short={settings?.groom_name_short || 'Wira'} data-bride-short={settings?.bride_name_short || 'Ayu'} data-target-date={settings?.countdown_target_date || '2027-01-05T08:00:00+07:00'}>
     <div class="max-w-3xl mx-auto reveal relative z-10">
         <div class="text-center mb-12">
             <span class="font-cinzel uppercase tracking-[0.3em] text-xs text-[#453008] font-bold block mb-3">Kehadiran & Doa</span>
             <h2 class="font-script text-5xl md:text-6xl text-[#4a3206] mb-3 leading-normal py-1 overflow-visible">RSVP & Ucapan</h2>
             <p class="text-[#453008] text-sm max-w-xl mx-auto font-medium leading-relaxed">Berikan konfirmasi kehadiran serta doa restu terbaik Anda untuk kedua mempelai.</p>
+        </div>
+
+        <!-- Countdown-Gated Special Access Feature -->
+        <div id="countdown-gate-card" class="bg-white/95 backdrop-blur-sm p-8 sm:p-10 rounded-3xl border border-[#bfa254]/50 shadow-xl mb-12 text-stone-800">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 border-b border-stone-200 pb-3">
+                <h3 class="font-cinzel text-lg font-bold text-[#6b470c] flex items-center gap-2">
+                    <span id="countdown-gate-icon"><i class="fa-solid fa-lock text-stone-400"></i></span>
+                    <span>Akses Momen Kamera</span>
+                </h3>
+                <span id="countdown-gate-badge" class="text-xs bg-stone-100 text-stone-600 font-bold px-3 py-1 rounded-full border border-stone-300">
+                    Terkunci
+                </span>
+            </div>
+            <p id="countdown-gate-desc" class="text-stone-600 text-sm leading-relaxed mb-5">
+                Fitur ini masih terkunci dan akan otomatis terbuka saat hitungan mundur hari pernikahan selesai.
+            </p>
+            <div id="countdown-gate-timer" class="text-xs font-cinzel font-bold text-[#6b470c] bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 mb-5 text-center tracking-wider">
+                Menunggu hitungan mundur...
+            </div>
+            <a
+                id="countdown-gate-link"
+                aria-disabled="true"
+                tabindex="-1"
+                class="w-full py-4 font-cinzel text-sm uppercase tracking-widest rounded-xl border font-bold flex items-center justify-center gap-2 transition bg-stone-200 text-stone-500 border-stone-300 opacity-75 cursor-not-allowed select-none"
+            >
+                <span id="countdown-gate-btn-icon"><i class="fa-solid fa-lock"></i></span>
+                <span id="countdown-gate-btn-text">Terkunci Hingga Acara Dimulai</span>
+            </a>
         </div>
 
         <form id="rsvp-form" class="bg-white/95 backdrop-blur-sm p-8 sm:p-10 rounded-3xl border border-[#bfa254]/50 shadow-xl space-y-6 mb-12 text-stone-800">
@@ -44,6 +72,8 @@ const { settings } = Astro.props;
                 </a>
             </div>
         </form>
+
+        
 
         <!-- Wishes Stream Container -->
         <div class="bg-white/95 backdrop-blur-sm p-8 sm:p-10 rounded-3xl border border-[#bfa254]/50 shadow-xl text-stone-800">
@@ -278,4 +308,79 @@ const { settings } = Astro.props;
             triggerToast("Gagal terhubung ke database. Silakan coba lagi.");
         }
     });
+
+    // Countdown-Gated Feature (synced with Hero countdown)
+    const GATE_URL = 'https://aw-wedding-invitation.vercel.app/camera/';
+    const heroTimerElem = document.getElementById('countdown-timer');
+    const rsvpSectionElem = document.getElementById('rsvp-section');
+    const gateTargetStr =
+        heroTimerElem?.getAttribute('data-target-date') ||
+        rsvpSectionElem?.getAttribute('data-target-date') ||
+        '2027-01-05T08:00:00+07:00';
+    const gateTargetTime = new Date(gateTargetStr).getTime();
+
+    const gateLink = document.getElementById('countdown-gate-link') as HTMLAnchorElement | null;
+    const gateBadge = document.getElementById('countdown-gate-badge');
+    const gateIcon = document.getElementById('countdown-gate-icon');
+    const gateDesc = document.getElementById('countdown-gate-desc');
+    const gateTimer = document.getElementById('countdown-gate-timer');
+    const gateBtnIcon = document.getElementById('countdown-gate-btn-icon');
+    const gateBtnText = document.getElementById('countdown-gate-btn-text');
+
+    let gateInterval: ReturnType<typeof setInterval> | null = null;
+
+    gateLink?.addEventListener('click', (e) => {
+        if (gateLink.getAttribute('aria-disabled') === 'true') {
+            e.preventDefault();
+            triggerToast('Fitur masih terkunci hingga hitungan mundur selesai.');
+        }
+    });
+
+    function updateCountdownGate() {
+        if (!gateLink || !gateBadge || !gateIcon || !gateDesc || !gateTimer || !gateBtnIcon || !gateBtnText) {
+            return;
+        }
+
+        const now = Date.now();
+        const diff = gateTargetTime - now;
+
+        if (diff > 0) {
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            gateTimer.innerText = `Terbuka dalam ${String(days).padStart(2, '0')} Hari : ${String(hours).padStart(2, '0')} Jam : ${String(minutes).padStart(2, '0')} Menit : ${String(seconds).padStart(2, '0')} Detik`;
+
+            gateLink.removeAttribute('href');
+            gateLink.removeAttribute('target');
+            gateLink.removeAttribute('rel');
+            gateLink.setAttribute('aria-disabled', 'true');
+            gateLink.setAttribute('tabindex', '-1');
+        } else {
+            gateLink.setAttribute('href', GATE_URL);
+            gateLink.setAttribute('target', '_blank');
+            gateLink.setAttribute('rel', 'noopener noreferrer');
+            gateLink.setAttribute('aria-disabled', 'false');
+            gateLink.removeAttribute('tabindex');
+
+            gateLink.className = 'w-full py-4 font-cinzel text-sm uppercase tracking-widest text-stone-900 font-bold rounded-xl bg-gradient-to-r from-gold-light via-gold to-gold-dark shadow-lg hover:scale-[1.01] active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2';
+            gateIcon.innerHTML = '<i class="fa-solid fa-lock-open text-emerald-600"></i>';
+            gateBadge.className = 'text-xs bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full border border-emerald-300';
+            gateBadge.innerText = 'Terbuka';
+            gateDesc.innerText = 'Hitungan mundur telah selesai! Fitur spesial kini sudah dapat diakses.';
+            gateTimer.className = 'text-xs font-cinzel font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-5 text-center tracking-wider';
+            gateTimer.innerText = 'Abadikan momen berharga bersama kami';
+            gateBtnIcon.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i>';
+            gateBtnText.innerText = 'Buka Akses Spesial';
+
+            if (gateInterval) {
+                clearInterval(gateInterval);
+                gateInterval = null;
+            }
+        }
+    }
+
+    updateCountdownGate();
+    gateInterval = setInterval(updateCountdownGate, 1000);
 </script>
