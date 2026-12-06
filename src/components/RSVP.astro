@@ -10,30 +10,30 @@ const { settings } = Astro.props;
         </div>
 
         <!-- Countdown-Gated Special Access Feature -->
-        <div id="countdown-gate-card" class="bg-white/95 backdrop-blur-sm p-8 sm:p-10 rounded-3xl border border-[#bfa254]/50 shadow-xl mb-12 text-stone-800">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 border-b border-stone-200 pb-3">
-                <h3 class="font-cinzel text-lg font-bold text-[#6b470c] flex items-center gap-2">
-                    <span id="countdown-gate-icon"><i class="fa-solid fa-lock text-stone-400"></i></span>
-                    <span>Akses Momen Kamera</span>
+        <div id="countdown-gate-card" class="bg-white/95 backdrop-blur-sm p-5 sm:p-10 rounded-3xl border border-[#bfa254]/50 shadow-xl mb-12 text-stone-800">
+            <div class="flex items-center justify-between gap-2 mb-4 border-b border-stone-200 pb-3">
+                <h3 class="font-cinzel text-base sm:text-lg font-bold text-[#6b470c] flex items-center gap-2 min-w-0">
+                    <span id="countdown-gate-icon" class="shrink-0 inline-flex items-center"><i class="fa-solid fa-lock text-stone-400"></i></span>
+                    <span class="truncate sm:whitespace-normal">Akses Momen Kamera</span>
                 </h3>
-                <span id="countdown-gate-badge" class="text-xs bg-stone-100 text-stone-600 font-bold px-3 py-1 rounded-full border border-stone-300">
+                <span id="countdown-gate-badge" class="shrink-0 text-[11px] sm:text-xs bg-stone-100 text-stone-600 font-bold px-2.5 sm:px-3 py-1 rounded-full border border-stone-300">
                     Terkunci
                 </span>
             </div>
-            <p id="countdown-gate-desc" class="text-stone-600 text-sm leading-relaxed mb-5">
+            <p id="countdown-gate-desc" class="text-stone-600 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-5">
                 Fitur ini masih terkunci dan akan otomatis terbuka saat hitungan mundur hari pernikahan selesai.
             </p>
-            <div id="countdown-gate-timer" class="text-xs font-cinzel font-bold text-[#6b470c] bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 mb-5 text-center tracking-wider">
+            <div id="countdown-gate-timer" class="text-[11px] sm:text-xs font-cinzel font-bold text-[#6b470c] bg-stone-50 border border-stone-200 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 mb-4 sm:mb-5 text-center tracking-wide sm:tracking-wider leading-relaxed">
                 Menunggu hitungan mundur...
             </div>
             <a
                 id="countdown-gate-link"
                 aria-disabled="true"
                 tabindex="-1"
-                class="w-full py-4 font-cinzel text-sm uppercase tracking-widest rounded-xl border font-bold flex items-center justify-center gap-2 transition bg-stone-200 text-stone-500 border-stone-300 opacity-75 cursor-not-allowed select-none"
+                class="w-full py-3.5 sm:py-4 px-4 sm:px-5 text-center font-cinzel text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest rounded-xl border font-bold flex items-center justify-center gap-2 transition bg-stone-200 text-stone-500 border-stone-300 opacity-75 cursor-not-allowed select-none"
             >
-                <span id="countdown-gate-btn-icon"><i class="fa-solid fa-lock"></i></span>
-                <span id="countdown-gate-btn-text">Terkunci Hingga Acara Dimulai</span>
+                <span id="countdown-gate-btn-icon" class="shrink-0 inline-flex items-center"><i class="fa-solid fa-lock"></i></span>
+                <span id="countdown-gate-btn-text" class="leading-snug">Terkunci Hingga Acara Dimulai</span>
             </a>
         </div>
 
@@ -364,12 +364,12 @@ const { settings } = Astro.props;
             gateLink.setAttribute('aria-disabled', 'false');
             gateLink.removeAttribute('tabindex');
 
-            gateLink.className = 'w-full py-4 font-cinzel text-sm uppercase tracking-widest text-stone-900 font-bold rounded-xl bg-gradient-to-r from-gold-light via-gold to-gold-dark shadow-lg hover:scale-[1.01] active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2';
+            gateLink.className = 'w-full py-3.5 sm:py-4 px-4 sm:px-5 text-center font-cinzel text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest text-stone-900 font-bold rounded-xl bg-gradient-to-r from-gold-light via-gold to-gold-dark shadow-lg hover:scale-[1.01] active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2';
             gateIcon.innerHTML = '<i class="fa-solid fa-lock-open text-emerald-600"></i>';
-            gateBadge.className = 'text-xs bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full border border-emerald-300';
+            gateBadge.className = 'shrink-0 text-[11px] sm:text-xs bg-emerald-50 text-emerald-700 font-bold px-2.5 sm:px-3 py-1 rounded-full border border-emerald-300';
             gateBadge.innerText = 'Terbuka';
             gateDesc.innerText = 'Hitungan mundur telah selesai! Fitur spesial kini sudah dapat diakses.';
-            gateTimer.className = 'text-xs font-cinzel font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-5 text-center tracking-wider';
+            gateTimer.className = 'text-[11px] sm:text-xs font-cinzel font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 mb-4 sm:mb-5 text-center tracking-wide sm:tracking-wider leading-relaxed';
             gateTimer.innerText = 'Abadikan momen berharga bersama kami';
             gateBtnIcon.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i>';
             gateBtnText.innerText = 'Buka Akses Spesial';
